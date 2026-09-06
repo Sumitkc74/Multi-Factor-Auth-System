@@ -16,6 +16,7 @@ export default function LoginScreen({ navigation }) {
       const response = await fetch(`${BASE_URL}/login`, {
         method: 'POST',
         headers: { "Content-Type": "application/json" },
+        credentials: 'include',
         body: JSON.stringify({ username, password })
       });
 
@@ -29,7 +30,7 @@ export default function LoginScreen({ navigation }) {
           const sendSMS = await fetch(`${BASE_URL}/send-sms`, {
             method: 'POST',
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username })
+            credentials: 'include'
           });
 
           const smsData = await sendSMS.json();

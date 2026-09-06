@@ -16,7 +16,8 @@ export default function OTPCodeScreen({ route, navigation }) {
       const response = await fetch(`${BASE_URL}/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, code })
+        credentials: 'include',
+        body: JSON.stringify({ code })
       });
 
       const data = await response.json();

@@ -1,14 +1,12 @@
-# CS504--TP
+# Multi Factor Auth System
 
 ## About This Project
 
 This project is a multi-factor authentication prototype with a Flask backend and an Expo React Native mobile client. It supports user registration and password login backed by MongoDB, then uses Duo Security to send and verify SMS passcodes before completing authentication.
 
-This application was built as a course project for CS504.
+This application was built as a course team project for CS504.
 
 ### My Contribution
-
-Based on the repository history, my contribution included:
 
 - Setting up the Expo React Native client and styled login flow.
 - Implementing user registration and MongoDB-backed user storage.
@@ -19,6 +17,7 @@ Based on the repository history, my contribution included:
 
 - Shila Jahanbin
 - Sai Shruthi Sridhar
+- Sumit K C
 
 ## Features
 
@@ -49,6 +48,10 @@ DUO_HOST=your-duo-api-host
 DUO_ADMIN_IKEY=your-duo-admin-integration-key
 DUO_ADMIN_SKEY=your-duo-admin-secret-key
 DUO_ADMIN_HOST=your-duo-admin-api-host
+CORS_ORIGINS=http://localhost:8081
+FLASK_HOST=0.0.0.0
+FLASK_DEBUG=false
+SESSION_COOKIE_SECURE=false
 ```
 
 Do not commit real credentials. The frontend API address is currently defined in `MFA-Project/Frontend/mfa-ui/constants.js`; update `BASE_URL` to the machine running Flask. A physical device or emulator may need the host machine's LAN address instead of `localhost`.
@@ -61,7 +64,7 @@ From the backend directory, create and activate a virtual environment, install t
 cd MFA-Project/Backend
 python -m venv venv
 source venv/bin/activate       # Windows: venv\Scripts\activate
-pip install Flask Flask-Cors python-dotenv pymongo bcrypt duo-client requests
+pip install -r requirements.txt
 python app.py
 ```
 
@@ -94,4 +97,4 @@ MFA-Project/
 
 ## Current Limitations
 
-This is a course-project prototype and is not production-ready. Before deployment, replace development defaults, disable Flask debug mode, restrict CORS, add request validation and rate limiting, bind MFA verification to the authenticated session, avoid returning raw exception details, and add a backend dependency lock or requirements file.
+This is a course-project prototype and is not production-ready. Before deployment, add rate limiting and automated tests, use HTTPS with secure cookies, add a protected authenticated endpoint, and add cleanup or transactional handling when Duo provisioning fails after database registration.

@@ -1,0 +1,7 @@
+Flask
+Flask-Cors
+bcrypt
+duo-client
+python-dotenv
+pymongo
+requests

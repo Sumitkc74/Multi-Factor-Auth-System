@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Expo and Node
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Local development artifacts
+__azurite_db_queue__.json
+__azurite_db_queue_extent__.json
