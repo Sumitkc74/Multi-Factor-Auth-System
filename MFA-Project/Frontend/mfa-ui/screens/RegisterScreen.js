@@ -1,118 +1,80 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import axios from 'axios';
 import { BASE_URL } from '../constants';
+import { AuthShell, ErrorBanner, Field, PrimaryButton, SwitchPrompt } from '../components/ui';
 
 export default function RegisterScreen({ navigation }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!username || !password || !phone) {
-      Alert.alert('Error', 'All fields are required');
+    if (!username.trim() || !password || !phone.trim()) {
+      setError('Please complete every field to create your account.');
       return;
     }
-
+    setError('');
+    setLoading(true);
     try {
-      const response = await axios.post(`${BASE_URL}/register`, {
-        username,
+      await axios.post(`${BASE_URL}/register`, {
+        username: username.trim(),
         password,
-        phone,
+        phone: phone.trim(),
       });
-      Alert.alert('Success', response.data.message);
       navigation.navigate('Login');
-    } catch (error) {
-      console.log('REGISTRATION ERROR:', error.response?.data || error.message);
-      const msg = error.response?.data?.error || 'Registration failed';
-      Alert.alert('Error', msg);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}
+    <AuthShell
+      step={1}
+      eyebrow="Create account"
+      title="Start with your account"
+      subtitle="Register once, then confirm every sign-in with a Duo SMS passcode."
+      footer={<SwitchPrompt prompt="Already have an account?" action="Sign in" onPress={() => navigation.navigate('Login')} />}
     >
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>Register</Text>
-
-        <TextInput
-          placeholder="Username"
-          style={styles.input}
-          value={username}
-          onChangeText={setUsername}
-        />
-
-        <TextInput
-          placeholder="Password"
-          style={styles.input}
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-
-        <TextInput
-          placeholder="Phone (e.g. +11234567890)"
-          style={styles.input}
-          value={phone}
-          onChangeText={setPhone}
-        />
-
-        <TouchableOpacity onPress={handleRegister} style={styles.button}>
-          <Text style={styles.buttonText}>Register</Text>
-        </TouchableOpacity>
-
-        <View style={styles.switchContainer}>
-          <Text>Already have an account? </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.switchText}>Sign in</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <ErrorBanner message={error} />
+      <Field
+        label="Username"
+        placeholder="Choose a username"
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        textContentType="username"
+        returnKeyType="next"
+      />
+      <Field
+        label="Password"
+        placeholder="Create a password"
+        value={password}
+        onChangeText={setPassword}
+        secure
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="next"
+        hint="Stored only as a bcrypt hash on the server."
+      />
+      <Field
+        label="Phone number"
+        placeholder="+1 123 456 7890"
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        returnKeyType="done"
+        onSubmitEditing={handleRegister}
+        hint="Include the country code. Duo sends your passcode here."
+      />
+      <PrimaryButton title="Create account" onPress={handleRegister} loading={loading} />
+    </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    justifyContent: 'flex-start',
-    padding: 20,
-    paddingTop: 80,
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center'
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#aaa',
-    padding: 10,
-    marginBottom: 15,
-    borderRadius: 5
-  },
-  button: {
-    backgroundColor: '#007bff',
-    padding: 15,
-    borderRadius: 5
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    textAlign: 'center'
-  },
-  switchContainer: {
-    marginTop: 20,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  switchText: {
-    color: '#007bff',
-    fontWeight: 'bold'
-  }
-});

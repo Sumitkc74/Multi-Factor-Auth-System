@@ -1,141 +1,87 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { BASE_URL } from '../constants';
+import { AuthShell, ErrorBanner, Field, PrimaryButton, SwitchPrompt } from '../components/ui';
 
 export default function LoginScreen({ navigation }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!username || !password) {
-      Alert.alert("Missing Info", "Please enter both username and password.");
+    if (!username.trim() || !password) {
+      setError('Enter both your username and password.');
       return;
     }
-
+    setError('');
+    setLoading(true);
     try {
       const response = await fetch(`${BASE_URL}/login`, {
         method: 'POST',
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ username: username.trim(), password }),
       });
+      const data = await response.json().catch(() => ({}));
 
-      const data = await response.json();
-
-      if (response.status === 200) {
-        if (data.otp_required === false) {
-          Alert.alert("✅ Logged in", "You logged in successfully without OTP.");
-          navigation.navigate('Home');  
-        } else {
-          const sendSMS = await fetch(`${BASE_URL}/send-sms`, {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            credentials: 'include'
-          });
-
-          const smsData = await sendSMS.json();
-
-          if (sendSMS.status === 200) {
-            Alert.alert("📲 SMS Sent", "Please enter the OTP sent to your phone.");
-            navigation.navigate('OTPCodeScreen', { username });
-          } else {
-            Alert.alert("Error", smsData.error || "Failed to send OTP SMS.");
-          }
-        }
-      } else {
-        Alert.alert("Login Failed", data.error || "Invalid login.");
+      if (response.status !== 200) {
+        setError(data.error || 'Sign-in failed. Check your details and try again.');
+        return;
       }
-    } catch (error) {
-      console.error("LOGIN ERROR:", error);
-      Alert.alert("Network Error", "Could not connect to server.");
+      if (data.otp_required === false) {
+        navigation.replace('SuccessScreen');
+        return;
+      }
+      const smsResponse = await fetch(`${BASE_URL}/send-sms`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      const smsData = await smsResponse.json().catch(() => ({}));
+      if (smsResponse.status === 200) {
+        navigation.navigate('OTPCodeScreen', { username: username.trim() });
+      } else {
+        setError(smsData.error || 'Could not send the SMS passcode.');
+      }
+    } catch (err) {
+      setError('Could not connect to the server. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome to MFA</Text>
-      <Text style={styles.subtitle}>Secure Login</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
+    <AuthShell
+      step={2}
+      eyebrow="Welcome back"
+      title="Sign in securely"
+      subtitle="Enter your password first. We will text a one-time passcode to finish."
+      footer={<SwitchPrompt prompt="New here?" action="Create an account" onPress={() => navigation.navigate('Register')} />}
+    >
+      <ErrorBanner message={error} />
+      <Field
+        label="Username"
+        placeholder="Your username"
         value={username}
         onChangeText={setUsername}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        textContentType="username"
+        returnKeyType="next"
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
+      <Field
+        label="Password"
+        placeholder="Your password"
         value={password}
         onChangeText={setPassword}
+        secure
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="done"
+        onSubmitEditing={handleLogin}
       />
-
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Continue</Text>
-      </TouchableOpacity>
-
-      <View style={styles.switchContainer}>
-        <Text>Don't have an account? </Text>
-        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.switchText}>Register</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <PrimaryButton title="Continue to verification" onPress={handleLogin} loading={loading} />
+    </AuthShell>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F6FA',
-    justifyContent: 'flex-start',
-    paddingHorizontal: 30,
-    paddingTop: 100 
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '600',
-    textAlign: 'center',
-    color: '#2C3A59',
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#8395A7',
-    textAlign: 'center',
-    marginBottom: 40,
-  },
-  input: {
-    height: 50,
-    borderColor: '#dfe4ea',
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 15,
-    backgroundColor: '#fff',
-    marginBottom: 15,
-    fontSize: 16,
-    color: '#2f3542'
-  },
-  button: {
-    backgroundColor: '#4D73F8',
-    paddingVertical: 14,
-    borderRadius: 10,
-    marginTop: 10
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center'
-  },
-  switchContainer: {
-    marginTop: 20,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  switchText: {
-    color: '#007bff',
-    fontWeight: 'bold'
-  }
-});

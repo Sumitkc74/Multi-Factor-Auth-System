@@ -27,6 +27,17 @@ This application was built as a course team project for CS504.
 - Duo Security SMS passcode delivery and OTP verification.
 - Expo/React Native screens for registration, login, OTP entry, and success states.
 
+## Screenshots
+
+| Sign in | Create account |
+| --- | --- |
+| ![SecureSign sign-in screen](docs/screenshots/01-login.png) | ![SecureSign registration screen](docs/screenshots/02-register.png) |
+
+| Duo SMS verification | Verified |
+| --- | --- |
+| ![SecureSign SMS passcode screen](docs/screenshots/03-otp.png) | ![SecureSign verified screen](docs/screenshots/04-success.png) |
+
+
 ## Prerequisites
 
 - Python 3.9 or newer
